@@ -1,6 +1,6 @@
 {
     "name": "@huloglobal/vendure-plugin-checkout-guard",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "description": "The safety layer around Vendure checkout: Stripe manual-capture holds that place the order, bank transfer with expiry, decline and orphaned payment tracking with Stripe reconciliation, session-bound order lookup, card-testing and login guards, shared checkout rate limits and funnel tracking.",
     "license": "AGPL-3.0-only",
     "author": "Wayne Garrison <wayne@garrison.me.uk>",
@@ -29,7 +29,7 @@
         "test:watch": "vitest"
     },
     "dependencies": {
-        "@huloglobal/vendure-licence-sdk": "^0.15.6"
+        "@huloglobal/vendure-licence-sdk": "^0.15.8"
     },
     "peerDependencies": {
         "@nestjs/common": ">=10.0.0",

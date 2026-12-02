@@ -5,6 +5,17 @@ documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project
 adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.2] — 2026-12-02
+
+### Changed
+- **The 14-day evaluation can no longer be reset.** It now belongs to the shop, not the machine: the
+  plugin reports its `publicBaseUrl` host and the HULO licence server keeps one evaluation per site
+  (localhost and private hosts are keyed on the install's public address network). A reinstall, a
+  new database or a new container hostname picks up the original evaluation; once it has ended it
+  stays ended. Days left come from a signed answer counted on a monotonic clock, so changing the
+  system clock or blocking the licence server can't extend it. Licensed installs are unaffected.
+- Requires `@huloglobal/vendure-licence-sdk` ^0.15.8.
+
 ## [0.5.1] — 2026-11-18
 
 ### Fixed

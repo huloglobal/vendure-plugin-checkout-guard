@@ -200,7 +200,7 @@ export class CheckoutGuardPlugin {
 
     static startEvaluation(): void {
         if (!CheckoutGuardPlugin.evalClientInternal) {
-            CheckoutGuardPlugin.evalClientInternal = new EvaluationClient({ packageName: PKG_NAME, packageVersion: PKG_VERSION });
+            CheckoutGuardPlugin.evalClientInternal = new EvaluationClient({ packageName: PKG_NAME, packageVersion: PKG_VERSION, site: () => CheckoutGuardPlugin.licenceHost || null });
             if (CheckoutGuardPlugin.statsProvider) CheckoutGuardPlugin.evalClientInternal.setStatsProvider(CheckoutGuardPlugin.statsProvider);
             CheckoutGuardPlugin.evalClientInternal.start();
         }
