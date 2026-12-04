@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Shared shapes for the observability module (payment events, funnel
  * events, admin summaries). Kept free of Nest/Vendure imports so the

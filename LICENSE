@@ -1,4 +1,4 @@
-Copyright (C) 2026 Hulo Global Limited
+Copyright (C) 2026 HULO Global Limited
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published by
@@ -14,11 +14,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ---
 
-Commercial licence: published builds on npm are distributed under a
-separate commercial licence — see https://huloglobal.com/legal/terms/
-for the terms of paid use. The two licences are independent: the
-source on GitHub is AGPL-3.0; the binary on npm requires a paid key
-for production use.
+Plain-English notes (they do not change the licence):
+
+- This licence applies to this package however you obtained it: the
+  public source at https://github.com/huloglobal/vendure-plugin-checkout-guard
+  or the build on the npm registry. There is no separate licence for
+  the npm build, and nothing here restricts running, copying, modifying
+  or redistributing the code.
+- If you modify the program and let other people use it over a network
+  (for example in a shop's admin or storefront), section 13 requires you
+  to offer those users the Corresponding Source of your modified version.
+- HULO Global Limited sells, separately from the code: licence keys that
+  switch on the licensed features, updates and security notices delivered
+  through HULO's services, HULO-hosted services, and support. See
+  https://huloglobal.com/legal/terms/ and https://huloglobal.com/legal/open-source/
+- Under section 7(e), this licence grants no rights in the "HULO" and
+  "HULO Global" names and logos. Please do not use them for a modified
+  version.
 
 The full text of the AGPL-3.0 follows.
 

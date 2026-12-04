@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Shared e-mail layout for the customer and merchant messages Checkout Guard
  * sends itself (bank-transfer reminder and expiry e-mails, ops alerts).

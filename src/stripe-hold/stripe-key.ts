@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { ID, PaymentMethod, RequestContext, TransactionalConnection } from '@vendure/core';
 import { STRIPE_HOLD_HANDLER_CODE } from './hold-utils';
 import { effectiveStripeHoldOptions } from './runtime';

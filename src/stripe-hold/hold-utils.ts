@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Pure helpers for the Stripe-hold module. No Vendure imports beyond
  * types so they stay unit-testable.

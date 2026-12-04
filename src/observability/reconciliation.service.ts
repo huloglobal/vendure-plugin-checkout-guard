@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { Injectable } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { Channel, Logger, PaymentMethod, ProcessContext, TransactionalConnection } from '@vendure/core';

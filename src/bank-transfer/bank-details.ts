@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { DEFAULT_BANK_TRANSFER_EXPIRY_DAYS } from './bank-transfer-runtime';
 
 export const BANK_TRANSFER_HANDLER_CODE = 'bank-transfer';

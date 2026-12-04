@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Order, Payment } from '@vendure/core';
 import { FakeConnection, errorResult, fakeOrderService, fakeRequestContextService } from '../__tests__/fakes';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Amount-drift detection: a payment that settles for an amount other
  * than the order total means the PaymentIntent was created against a

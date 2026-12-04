@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { FUNNEL_CHAIN, FUNNEL_STEPS, FunnelStep, FunnelStepSummary, FunnelSummary } from './types';
 
 /** A funnel row as read back from the table (only what the summary needs). */

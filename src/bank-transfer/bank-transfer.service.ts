@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { adapterFor } from '@huloglobal/vendure-licence-sdk';
 import { withDbLock } from '../db-lock';
 import { Injectable, OnApplicationBootstrap, OnModuleInit } from '@nestjs/common';

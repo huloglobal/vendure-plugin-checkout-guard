@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@vendure/core', () => ({ Logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), verbose: vi.fn() } }));

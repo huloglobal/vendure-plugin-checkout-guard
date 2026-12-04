@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import type { DigestStat, DigestTip } from '@huloglobal/vendure-licence-sdk';
 import type { UsageStats } from './observability/types';
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     CardTestingGate, DEFAULT_CARD_TESTING, _resetCardTestingHooks, cardTestingBlockedBody,

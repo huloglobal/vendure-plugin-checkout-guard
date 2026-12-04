@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { Injectable, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import {
     CustomFieldConfig, EventBus, LanguageCode, Logger, Order, OrderPlacedEvent, OrderStateTransitionEvent, RequestContext,

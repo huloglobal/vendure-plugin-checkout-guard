@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { describe, expect, it, vi } from 'vitest';
 import { findOrphanIntents, listStripePaymentIntents, vendureMetadataOf } from './reconciliation';
 import { StripeIntentLite } from './types';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { describe, expect, it } from 'vitest';
 import { SessionBoundOrderByCodeAccessStrategy } from './session-bound-order-access.strategy';
 import { CG_SESSION_HASH_FIELD, hashSessionToken } from './session-hash';

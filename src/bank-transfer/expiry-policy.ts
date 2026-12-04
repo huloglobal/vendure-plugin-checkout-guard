@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Pure decision logic for the 6-hourly sweep. Given what we know about an
  * Authorized bank-transfer payment, decide whether it should be expired now,
