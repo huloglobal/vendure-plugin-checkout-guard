@@ -10,6 +10,7 @@ import {
     shopApiMutationRateLimitMiddleware,
     rateLimitBucket,
     stripGraphQlComments,
+    countMutationCalls,
 } from './mutation-rate-limit';
 
 const KNOWN = Object.keys(DEFAULT_MUTATION_RATE_LIMITS);
@@ -244,6 +245,15 @@ describe('stripGraphQlComments / rateLimitBucket', () => {
         expect(extractMutationNames({ query: doc }, ['applyCouponCode'])).toEqual(['applyCouponCode']);
         expect(stripGraphQlComments('a # b\nc')).toBe('a \nc');
         expect(stripGraphQlComments('"""doc # not a comment"""x')).toBe('""x');
+    });
+    it('a # inside a string literal is not a comment and cannot hide later fields on the same line', () => {
+        const doc = 'mutation { a: applyCouponCode(couponCode: "#") { __typename } b: applyCouponCode(couponCode: "B") { __typename } c: addPaymentToOrder(input: { method: "x", metadata: {} }) { __typename } }';
+        expect(extractMutationNames({ query: doc }, KNOWN).sort()).toEqual(['addPaymentToOrder', 'applyCouponCode']);
+        expect(countMutationCalls(doc, KNOWN).get('applyCouponCode')).toBe(2);
+        // A quote inside a comment opens no string; escaped quotes stay inside their string.
+        expect(countMutationCalls('mutation { # say "hi\n a: applyCouponCode(couponCode: "x\\"#") { id } b: applyCouponCode(couponCode: "y") { id } }', KNOWN).get('applyCouponCode')).toBe(2);
+        expect(stripGraphQlComments('x("a#b") y # c "d\nz')).toBe('x("") y \nz');
+        expect(stripGraphQlComments('"""a \\""" # b"""c')).toBe('""c');
     });
     it('buckets IPv6 clients per /64 and leaves IPv4 alone', () => {
         expect(rateLimitBucket('198.51.100.7')).toBe('198.51.100.7');

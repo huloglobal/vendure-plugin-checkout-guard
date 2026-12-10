@@ -94,9 +94,40 @@ function queriesIn(body: unknown): string[] {
  * `mutation` keyword are inspected, and only field selections with an
  * argument list count, so a query merely mentioning a name is ignored.
  */
-/** GraphQL allows `# comments` between any tokens: `applyCouponCode # x\n(` is valid and must still match. */
+/**
+ * GraphQL allows `# comments` between any tokens: `applyCouponCode # x\n(` is valid and must still match.
+ * One left-to-right pass, the way the GraphQL lexer reads it: a `#` inside a string literal is not a
+ * comment (blanking from it to the end of the line hid every later field on that line, so
+ * `a: applyCouponCode(couponCode: "#") b: applyCouponCode(...)` was charged once), and a `"` inside a
+ * comment does not open a string. Comments are removed; string literals (block and single-line) become `""`.
+ */
 export function stripGraphQlComments(q: string): string {
-    return q.replace(/"{3}[\s\S]*?"{3}/g, '""').replace(/#[^\n\r]*/g, '');
+    let out = '';
+    let i = 0;
+    const n = q.length;
+    while (i < n) {
+        const ch = q[i];
+        if (ch === '#') {
+            while (i < n && q[i] !== '\n' && q[i] !== '\r') i++;
+            continue;
+        }
+        if (ch === '"') {
+            if (q.startsWith('"""', i)) {
+                i += 3;
+                while (i < n && !q.startsWith('"""', i)) i += q.startsWith('\\"""', i) ? 4 : 1;
+                i += 3;
+            } else {
+                i++;
+                while (i < n && q[i] !== '"' && q[i] !== '\n' && q[i] !== '\r') i += q[i] === '\\' ? 2 : 1;
+                i++;
+            }
+            out += '""';
+            continue;
+        }
+        out += ch;
+        i++;
+    }
+    return out;
 }
 
 /** Rate-limit key for an address: IPv6 clients are bucketed per /64 (one subscriber), IPv4 per address. */
