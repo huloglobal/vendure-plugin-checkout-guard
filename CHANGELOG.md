@@ -5,6 +5,11 @@ documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project
 adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] — 2026-12-10
+
+### Security
+- Mutation rate limiter: a `#` inside a GraphQL string literal is no longer treated as a comment, which let a following `addPaymentToOrder` or `createStripePaymentIntent` on the same line escape the per-IP rate limit and card-testing block.
+
 ## [0.6.0] — 2026-12-04
 
 ### Changed
