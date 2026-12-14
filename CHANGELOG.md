@@ -5,6 +5,15 @@ documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project
 adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2] — 2026-12-14
+
+### Fixed
+- **MySQL 8.** The two indexes the plugin adds to Vendure's `payment` table at start-up (`idx_cg_payment_txn`, `idx_cg_payment_state_method`) used `CREATE INDEX IF NOT EXISTS`, which MySQL 8 rejects, so they were never made there. Licence SDK 0.16.1 turns that into an `information_schema` check and a plain `CREATE INDEX`. Nothing changes on MariaDB or PostgreSQL.
+- Needs `@huloglobal/vendure-licence-sdk` 0.16.1 or later (MySQL 8 support; ids as numbers on PostgreSQL).
+
+### Changed
+- Checked on MySQL 8.4, MariaDB 12 and PostgreSQL 17: the full end-to-end suite passes on each, as a fresh install and as an upgrade from 0.6.1 and 0.3.1.
+
 ## [0.6.1] — 2026-12-10
 
 ### Security
