@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 HULO Global Limited
 import { mergeConfig, TransactionalConnection } from '@vendure/core';
-import { createTestEnvironment, registerInitializer, MysqlInitializer, testConfig } from '@vendure/testing';
+import { createTestEnvironment, testConfig } from '@vendure/testing';
 import gql from 'graphql-tag';
 import { initialData } from '../../../e2e-shared/initial-data';
+import { e2eDatabase } from '../../../e2e-shared/db';
+import { adapterFor } from '@huloglobal/vendure-licence-sdk';
 import { CheckoutGuardPlugin } from '../src/plugin';
 import { SessionBoundOrderByCodeAccessStrategy } from '../src/guards';
 import { BankTransferService } from '../src/bank-transfer';
@@ -18,32 +20,18 @@ import { getCardTestingGate } from '../src/plugin';
  * creds are provided via env, so it never fails on a machine without a DB:
  *   FP_E2E_DB_HOST FP_E2E_DB_PORT FP_E2E_DB_USER FP_E2E_DB_PASS
  */
-const DB = process.env.FP_E2E_DB_HOST
-    ? {
-          host: process.env.FP_E2E_DB_HOST,
-          port: Number(process.env.FP_E2E_DB_PORT || 3306),
-          username: process.env.FP_E2E_DB_USER || 'root',
-          password: process.env.FP_E2E_DB_PASS || '',
-      }
-    : null;
+const DB = e2eDatabase({ legacyPrefix: 'FP' });
 
 const PORT = 3067;
 const BASE = `http://localhost:${PORT}`;
 const PROXY_SECRET = 'e2e-proxy-secret';
 const WEBHOOK_SECRET = 'whsec_e2e_test_secret';
-const run = DB ? describe : describe.skip;
+const run = DB.describe;
 
-run('@huloglobal/vendure-plugin-checkout-guard (MariaDB)', () => {
-    registerInitializer('mysql', new MysqlInitializer());
-
+run(`@huloglobal/vendure-plugin-checkout-guard (${DB.label})`, () => {
     const config = mergeConfig(testConfig, {
         apiOptions: { port: PORT },
-        dbConnectionOptions: {
-            type: 'mysql' as const,
-            host: DB!.host, port: DB!.port, username: DB!.username, password: DB!.password,
-            database: 'hulo_cg_e2e',
-            synchronize: true,
-        },
+        dbConnectionOptions: DB.dbConnectionOptions,
         orderOptions: {
             orderByCodeAccessStrategy: new SessionBoundOrderByCodeAccessStrategy('2h'),
         },
@@ -61,7 +49,8 @@ run('@huloglobal/vendure-plugin-checkout-guard (MariaDB)', () => {
     });
     const { server, adminClient, shopClient } = createTestEnvironment(config);
 
-    const raw = () => (server as any).app.get(TransactionalConnection).rawConnection as { query(sql: string, params?: any[]): Promise<any> };
+    // Through the SDK's dialect adapter, like the plugins' own SQL: unchanged on MariaDB / MySQL, translated on Postgres.
+    const raw = () => adapterFor((server as any).app.get(TransactionalConnection).rawConnection) as { query(sql: string, params?: any[], opts?: any): Promise<any> };
     const bank = () => (server as any).app.get(BankTransferService) as BankTransferService;
     const obs = () => (server as any).app.get(ObservabilityService) as ObservabilityService;
     const num = (id: string | number) => Number(String(id).replace(/^T_/, ''));
@@ -283,7 +272,7 @@ run('@huloglobal/vendure-plugin-checkout-guard (MariaDB)', () => {
             addPaymentToOrder(input: { method: "bank-transfer", metadata: {} }) { ... on Order { code } ... on ErrorResult { errorCode message } }
         }`);
         expect(paid.addPaymentToOrder.code).toBe(order.code);
-        const [stored] = await raw().query('SELECT customFieldsCgsessionhash AS h FROM `order` WHERE id = ?', [num(order.id)]);
+        const [stored] = await raw().query('SELECT `customFieldsCgsessionhash` AS h FROM `order` WHERE id = ?', [num(order.id)]);
         expect(String(stored.h || '')).toHaveLength(64);
 
         const mine = await shopClient.query(gql`query ($code: String!) { orderByCode(code: $code) { code state } }`, { code: order.code });
@@ -572,7 +561,7 @@ run('@huloglobal/vendure-plugin-checkout-guard (MariaDB)', () => {
             const order = await startGuestOrder('client.ip@example.com');
             let ip: string | null = null;
             for (let i = 0; i < 20 && !ip; i++) {
-                const [row] = await raw().query('SELECT customFieldsCgclientip AS ip FROM `order` WHERE id = ?', [num(order.id)]);
+                const [row] = await raw().query('SELECT `customFieldsCgclientip` AS ip FROM `order` WHERE id = ?', [num(order.id)]);
                 ip = row?.ip ?? null;
                 if (!ip) await new Promise(r => setTimeout(r, 100));
             }

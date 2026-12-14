@@ -29,13 +29,13 @@ export async function withDbLock<R>(
         if (pg) {
             const deadline = Date.now() + Math.max(0, waitSeconds) * 1000;
             for (;;) {
-                const rows = await runner.query('SELECT pg_try_advisory_lock(hashtext($1)) AS ok', [key]);
+                const rows = await runner.query('SELECT pg_try_advisory_lock(hashtext($1)) AS ok', [key]); // sql-guard: dialect-specific (session-bound advisory lock)
                 held = rows?.[0]?.ok === true || rows?.[0]?.ok === 't';
                 if (held || Date.now() >= deadline) break;
                 await new Promise(r => setTimeout(r, 250));
             }
         } else {
-            const rows = await runner.query('SELECT GET_LOCK(?, ?) AS ok', [key, Math.max(0, waitSeconds)]);
+            const rows = await runner.query('SELECT GET_LOCK(?, ?) AS ok', [key, Math.max(0, waitSeconds)]); // sql-guard: dialect-specific (session-bound advisory lock)
             held = Number(rows?.[0]?.ok) === 1;
         }
     } catch (e: any) {
@@ -52,8 +52,8 @@ export async function withDbLock<R>(
         return { acquired: true, result: await fn() };
     } finally {
         try {
-            if (pg) await runner.query('SELECT pg_advisory_unlock(hashtext($1))', [key]);
-            else await runner.query('SELECT RELEASE_LOCK(?)', [key]);
+            if (pg) await runner.query('SELECT pg_advisory_unlock(hashtext($1))', [key]); // sql-guard: dialect-specific (session-bound advisory lock)
+            else await runner.query('SELECT RELEASE_LOCK(?)', [key]); // sql-guard: dialect-specific (session-bound advisory lock)
         } catch { /* the connection close releases it anyway */ }
         await runner.release().catch(() => undefined);
     }
