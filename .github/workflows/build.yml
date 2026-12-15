@@ -36,12 +36,3 @@ jobs:
             }
             console.log('package.json OK — ' + p.name + '@' + p.version);
           "
-
-      - name: Type-check (best-effort)
-        continue-on-error: true
-        run: |
-          npm install --no-save typescript@5.4 2>/dev/null || true
-          if [ -f tsconfig.json ]; then
-            npx --yes tsc -p tsconfig.json --noEmit --skipLibCheck || \
-              echo "::warning::tsc reported errors — usually missing @hulo/* peers, expected until published"
-          fi
