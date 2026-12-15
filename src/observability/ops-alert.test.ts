@@ -43,9 +43,15 @@ describe('ops e-mail transport', () => {
         nodemailerMock.createTransport.mockReturnValueOnce(t);
         return t;
     }
-    /** Let the service's `import('nodemailer')` settle without moving the fake clock. */
+    /**
+     * Let the service's `import('nodemailer')` settle without moving the fake clock.
+     * Bounded by real time (Date is not faked), not by a count of event-loop turns:
+     * on a busy machine the import takes more turns, and moving the clock before the
+     * service has armed its 60 s timer leaves the test waiting for its 5 s timeout.
+     */
     async function until(done: () => boolean): Promise<void> {
-        for (let i = 0; i < 200 && !done(); i++) await new Promise(r => setImmediate(r));
+        const deadline = Date.now() + 3_000;
+        while (!done() && Date.now() < deadline) await new Promise(r => setImmediate(r));
     }
 
     beforeEach(() => {
