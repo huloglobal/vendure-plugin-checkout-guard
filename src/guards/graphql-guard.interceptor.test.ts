@@ -28,12 +28,15 @@ const rt: GraphqlGuardRuntime = {
     onLoginLockout: info => { lockouts.push(info); },
 };
 
-vi.mock('@vendure/core', async () => {
+// The stubs sit on the real core: vitest 5 emits decorator metadata, which names
+// the interceptor's constructor parameter types (ActiveOrderService, TransactionalConnection).
+vi.mock('@vendure/core', async (importOriginal) => {
     class I18nError extends Error {
         constructor(message: string, public variables: any = {}, public code?: string, public logLevel?: any) { super(message); }
     }
     class RequestContext {}
     return {
+        ...(await importOriginal<typeof import('@vendure/core')>()),
         I18nError, RequestContext, LogLevel: { Verbose: 4 }, PaymentMethod: class {},
         Logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), verbose: vi.fn() },
         // The interceptor reads the context through this helper when the core exports it.

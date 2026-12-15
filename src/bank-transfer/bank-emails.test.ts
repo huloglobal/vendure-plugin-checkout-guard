@@ -3,7 +3,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BankTransferEmailSubscriber, composeBankEmail, formatAmount, setBankEmailRuntime } from './bank-emails';
 
-vi.mock('@vendure/core', () => ({ Order: class Order {}, Logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() }, VendureEvent: class {} }));
+// The stubs sit on the real core: vitest 5 emits decorator metadata, which names
+// the subscriber's constructor parameter types (EventBus, TransactionalConnection).
+vi.mock('@vendure/core', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@vendure/core')>()),
+    Order: class Order {}, Logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() }, VendureEvent: class {},
+}));
 
 const details = {
     method: 'bank-transfer', accountName: 'HULO Ltd', sortCode: '12-34-56', accountNumber: '12345678', reference: 'REF123',

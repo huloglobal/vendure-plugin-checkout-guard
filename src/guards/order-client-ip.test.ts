@@ -5,7 +5,10 @@ import {
     CG_CLIENT_IP_FIELD, OrderClientIpSubscriber, orderClientIpField, readOrderClientIp, registerOrderClientIpField, setOrderClientIpRuntime,
 } from './order-client-ip';
 
-vi.mock('@vendure/core', () => ({
+// The stubs sit on the real core: vitest 5 emits decorator metadata, which names
+// the subscriber's constructor parameter types (EventBus, TransactionalConnection).
+vi.mock('@vendure/core', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@vendure/core')>()),
     LanguageCode: { en: 'en' }, Order: class Order {}, OrderPlacedEvent: class {}, OrderStateTransitionEvent: class {},
     Logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
