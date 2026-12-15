@@ -1,19 +1,31 @@
 version: 2
 updates:
+  # One pull request a month with every version update (grouped below).
+  # Security updates are not grouped and do not wait for the schedule:
+  # they still open straight away.
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: '06:00'
       timezone: 'Europe/London'
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     commit-message:
       prefix: deps
     groups:
-      vendure:
+      npm-dependencies:
+        applies-to: version-updates
         patterns:
-          - "@vendure/*"
-      huloglobal:
-        patterns:
-          - "@huloglobal/*"
+          - '*'
+    ignore:
+      # TypeScript 7 removes moduleResolution node10, which the build uses
+      # (TS5108); the move to 7 is done by hand across the plugins.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # vitest 5 rejects partial vi.mock factories in three suites, and one
+      # ops e-mail transport test times out on nodemailer 10: both need test
+      # changes, done by hand.
+      - dependency-name: vitest
+        update-types: ['version-update:semver-major']
+      - dependency-name: nodemailer
+        update-types: ['version-update:semver-major']
