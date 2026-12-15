@@ -1,5 +1,15 @@
 name: publish
 
+# Release check for a version tag (v<version>); it can also be run by hand.
+#
+# HULO's release script publishes each version to npm from the build server
+# before the tag is pushed, so this run normally finds the version on npm
+# already. It still installs, builds and unit-tests the source from a clean
+# checkout and checks that the tag matches package.json, then:
+#   - version already on npm: succeeds with a notice, nothing to publish;
+#   - not on npm and an NPM_TOKEN secret is set: publishes with provenance;
+#   - not on npm and no NPM_TOKEN secret: fails with an error.
+
 on:
   push:
     tags:
@@ -8,42 +18,92 @@ on:
 
 permissions:
   contents: read
-  id-token: write   # required by npm provenance (Sigstore OIDC)
+  id-token: write # npm provenance (Sigstore OIDC), used only when this run publishes
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
         with:
-          node-version: '20'
-          registry-url: 'https://registry.npmjs.org'
-      - run: npm ci --ignore-scripts || npm install --ignore-scripts
-      - run: npm run build
-      - name: Publish to npm with provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public
-      - name: Trigger huloglobal marketing rebuild
-        if: success()
-        # Fires the refresh-versions workflow on the marketing-site repo so
-        # the version chip on huloglobal.com/vendure-plugins/* reflects
-        # this publish within minutes instead of waiting for the hourly cron.
-        # Uses MARKETING_DISPATCH_TOKEN (a PAT with 'repo' scope on the
-        # marketing-site repo). If the secret isn't set the step logs a
-        # warning but doesn't fail the whole publish.
-        env:
-          TOKEN: ${{ secrets.MARKETING_DISPATCH_TOKEN }}
+          node-version: 22
+
+      - name: Read package name and version
+        id: pkg
         run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::warning::MARKETING_DISPATCH_TOKEN not set — hourly cron will pick this up instead"
+          echo "name=$(node -p "require('./package.json').name")" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Check the tag matches package.json
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+        run: |
+          if [ "$REF_TYPE" != tag ]; then
+            echo "Run on $REF_NAME, not on a tag: checking version $VERSION from package.json"
+          elif [ "$REF_NAME" != "v$VERSION" ]; then
+            echo "::error title=Tag does not match package.json::Tag $REF_NAME does not match package.json version $VERSION (expected v$VERSION)"
+            exit 1
+          else
+            echo "Tag $REF_NAME matches package.json version $VERSION"
+          fi
+
+      - name: Install
+        run: npm install --no-audit --no-fund --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Publish to npm unless already published
+        env:
+          NAME: ${{ steps.pkg.outputs.name }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # Returns 0 when this version is on npm and 1 when it is not; stops the run if npm cannot be asked.
+          on_npm() {
+            local out
+            if out=$(npm view "$NAME@$VERSION" version --prefer-online 2> "$RUNNER_TEMP/npm-view.err"); then
+              if [ "$out" = "$VERSION" ]; then return 0; fi
+              return 1
+            fi
+            if grep -q E404 "$RUNNER_TEMP/npm-view.err"; then return 1; fi
+            cat "$RUNNER_TEMP/npm-view.err"
+            echo "::error title=npm registry::Could not ask the npm registry about $NAME@$VERSION"
+            exit 1
+          }
+          already_published() {
+            echo "::notice title=Already on npm::$NAME@$VERSION is already on npm: HULO's release script published it from the build server. Nothing to publish."
+            exit 0
+          }
+
+          if on_npm; then already_published; fi
+
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "$NAME@$VERSION is not on npm: publishing it with provenance"
+            # npm reads the token from the environment; it is never written to disk.
+            printf '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n' > "$RUNNER_TEMP/.npmrc"
+            NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc" npm publish --provenance --access public
             exit 0
           fi
-          pkg=$(node -p "require('./package.json').name")
-          version=$(node -p "require('./package.json').version")
-          curl -sSL -X POST \
-            -H "Authorization: token $TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/exceeded/hulo-vendure-plugins-marketing-site/dispatches \
-            -d "{\"event_type\":\"plugin-published\",\"client_payload\":{\"pkg\":\"$pkg\",\"version\":\"$version\"}}"
+
+          # No token. The release script may have published moments before the
+          # tag was pushed, and the registry can take a few minutes to show it.
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            echo "$NAME@$VERSION is not on npm yet; looking again in 30 seconds ($attempt/10)"
+            sleep 30
+            if on_npm; then already_published; fi
+          done
+          echo "::error title=Not published::$NAME@$VERSION is not on npm and this repository has no NPM_TOKEN secret. Publish it with HULO's release script, or add an NPM_TOKEN secret and run this workflow again."
+          exit 1

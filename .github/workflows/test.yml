@@ -1,0 +1,33 @@
+name: test
+
+# Build and unit tests from a clean checkout. The e2e suites need MariaDB,
+# MySQL and PostgreSQL servers and run in HULO's development workspace.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm install --no-audit --no-fund --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
