@@ -47,7 +47,7 @@
     "@types/nodemailer": "^8.0.2",
     "@vendure/core": "3.8.2",
     "mysql2": "^3.24.6",
-    "nodemailer": "^10.6.6",
+    "nodemailer": "^11.4.1",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   },
